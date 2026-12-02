@@ -65,6 +65,31 @@ public class Game : MonoBehaviour
         }
     }
 
+    // Dials
+    public void SetDial1Position(float position) {
+        roundSlider1.value = position;
+    }
+    public void SetDial2Position(float position) {
+        roundSlider2.value = position;
+    }
+    public float GetDial2Position() {
+        return roundSlider2.value;
+    }
+
+    // Boosting
+    public void Boost(float boost)
+    {
+        if (IsRounderSlider2Target())
+        {
+            slider1.value += boost;
+        }
+        else 
+        {
+            slider1.value -= boost;
+        }
+        TriggerShifts();
+    }
+
     // Slider Target Detection
     private bool IsRounderSlider1Target()
     {
@@ -90,13 +115,18 @@ public class Game : MonoBehaviour
         pivot.transform.localRotation = Quaternion.Euler(0f, 0f, shiftedAngle);
     }
 
+    private void TriggerShifts()
+    {
+        SetTargetArea(pivot1, basePivot1Angle);
+        SetTargetArea(pivot2, basePivot2Angle);
+    }
+
     private IEnumerator ShiftTargetAreasRoutine()
     {
         while (true)
         {
             yield return new WaitForSeconds(targetShiftInterval);
-            SetTargetArea(pivot1, basePivot1Angle);
-            SetTargetArea(pivot2, basePivot2Angle);
+            TriggerShifts();
             UnityEngine.Debug.Log("Shift! " + targetShiftInterval + "s");
         }
     }

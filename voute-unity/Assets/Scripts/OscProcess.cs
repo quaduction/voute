@@ -11,63 +11,81 @@ public class OscProcess : MonoBehaviour
     public extOSC.OSCTransmitter oscTransmitter;
     public Game game;
 
+    public float encoderDeltaMultiplier = 2.0f;
+    public float encoderBoost = 0.1f;
+
     void Start()
     {
-        oscReceiver.Bind("/but0", TraiterMessagebutton0);
-        oscReceiver.Bind("/pot", TraiterPot);
+        oscReceiver.Bind("/pot", PotRotateMessage);
+        oscReceiver.Bind("/enc/rot", EncoderRotateMessage);
+        oscReceiver.Bind("/enc/btn", EncoderButtonMessage);
+        oscReceiver.Bind("/btn", ArcadeButtonMessage);
     }
 
-    // Update is called once per frame
-
-    void TraiterMessagebutton0(OSCMessage message)
-{
-    // Validez qu’il y a bien le nombre attendu d’arguments (1 dans l’exemple) :
-    if (message.Values.Count != 1)
+    void Update()
     {
-        Debug.Log("Le message " + message.Address  + " n'a pas le bon nombre d’arguments");
-        return; // Quitte la fonction sans exécuter la suite
+        // if (asteroidDodger.GetShipIsVisible()) {
+        //     var oscMessage = new OSCMessage("/lumiere"); 
+        //     oscMessage.AddValue(OSCValue.Int(1));
+        //     oscTransmitter.Send(oscMessage);
+        // } else {
+        //     var oscMessage = new OSCMessage("/lumiere"); 
+        //     oscMessage.AddValue(OSCValue.Int(0));
+        //     oscTransmitter.Send(oscMessage);
+        // }
     }
 
-    // Vérifiez que l’argument est du type attendu (`int` dans l’exemple) :
-    if (message.Values[0].Type != OSCValueType.Int)
+    private bool ValidateMessage(OSCMessage message)
     {
-        Debug.Log("Le premier argument du message " + message.Address  + "n'est pas un entier");
-        return; // Quitte la fonction sans exécuter la suite
+        if (message.Values.Count != 1)
+        {
+            Debug.Log("Le message " + message.Address  + " n’a pas le bon nombre d’arguments");
+            return false; // Quitte la fonction sans exécuter la suite
+        }
+
+        // Vérifiez que l’argument est du type attendu (`int` dans l’exemple) :
+        if (message.Values[0].Type != OSCValueType.Int)
+        {
+            Debug.Log("Le premier argument du message " + message.Address  + "n’est pas un entier");
+            return false; // Quitte la fonction sans exécuter la suite
+        }
+
+        return true;
     }
 
-    // Récupérer la valeur de l’argument :
-    int valeur = message.Values[0].IntValue;
+    void PotRotateMessage(OSCMessage message)
+    {
+        if(!ValidateMessage(message)) return;
 
-    // Deboguer
-    Debug.Log("Reçu : " + message.Address + " " + valeur);
+        float angle = 360f * (message.Values[0].IntValue / 1023f);
 
-    // FAIRE DE QUOI AVEC LA VARIABLE VALEUR ICI !
-    if ( valeur == 1 ) {
-
-    } else {
-
+        game.SetDial1Position(angle);
     }
 
-}
+    void EncoderRotateMessage(OSCMessage message)
+    {
+        if(!ValidateMessage(message)) return;
 
-    void TraiterPot(OSCMessage message){
-        float valeur = ((float)message.Values[0].IntValue) / 1024;
+        float delta = message.Values[0].IntValue;
 
-
-        Debug.Log(valeur);
+        game.SetDial2Position((game.GetDial2Position() + delta * encoderDeltaMultiplier) % 360f);
     }
 
-    void Update(){
-        if ( game ) {
-        var oscMessage = new OSCMessage("/lumiere"); 
-        oscMessage.AddValue( OSCValue.Int(1) ); // Ajoute l’entier 1
-        oscTransmitter.Send( oscMessage ); // Envoyer le message 
-    } else {
-        var oscMessage = new OSCMessage("/lumiere"); 
-        oscMessage.AddValue( OSCValue.Int(0) ); // Ajoute l’entier 0
-        oscTransmitter.Send( oscMessage ); // Envoyer le message 
-    }
+    void EncoderButtonMessage(OSCMessage message)
+    {
+        if(!ValidateMessage(message)) return;
+
+        int pressed = message.Values[0].IntValue;
+
+        if(pressed == 1) {
+            game.Boost(encoderBoost);
+        };
     }
 
+    void ArcadeButtonMessage(OSCMessage message)
+    {
+        if(!ValidateMessage(message)) return;
 
+        
+    }
 }

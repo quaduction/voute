@@ -6,7 +6,7 @@
 
 #define BUTTON PIN_A0
 #define BUTTON_LED PIN_A1
-#define POT PIN_A2
+#define POT PIN_A3
 
 MicroOscSlip<128> osc(&Serial);
 
@@ -51,7 +51,7 @@ void loop() {
     if (potChrono.hasPassed(20)) {
         potChrono.restart();
 
-        int valeur = analogRead(PIN_A2); // 1024 values
+        int valeur = analogRead(POT); // 1024 values
 
         osc.sendInt("/pot", valeur);
     }
