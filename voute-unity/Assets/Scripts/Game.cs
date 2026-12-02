@@ -140,20 +140,20 @@ public class Game : MonoBehaviour
         switch (currentDifficulty)
         {
             case Difficulty.Easy:
-                progressIncreaseRate = 0.1f;
+                progressIncreaseRate = 0.12f;
                 progressDecreaseRate = 0.05f;
                 targetShiftRange = 18f;
-                targetShiftInterval = 8f;
+                targetShiftInterval = 6f;
                 break;
             case Difficulty.Medium:
                 progressIncreaseRate = 0.05f;
-                progressDecreaseRate = 0.1f;
+                progressDecreaseRate = 0.08f;
                 targetShiftRange = 36f;
                 targetShiftInterval = 4f;
                 break;
             case Difficulty.Hard:
                 progressIncreaseRate = 0.1f;
-                progressDecreaseRate = 0.3f;
+                progressDecreaseRate = 0.1f;
                 targetShiftRange = 60f;
                 targetShiftInterval = 2f;
                 break;
