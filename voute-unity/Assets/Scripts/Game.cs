@@ -177,14 +177,14 @@ public class Game : MonoBehaviour
                 break;
             case Difficulty.Medium:
                 progressIncreaseRate = 0.05f;
-                progressDecreaseRate = 0.08f;
+                progressDecreaseRate = 0.12f;
                 targetShiftRange = 36f;
                 targetShiftInterval = 4f;
                 break;
             case Difficulty.Hard:
                 progressIncreaseRate = 0.1f;
                 progressDecreaseRate = 0.1f;
-                targetShiftRange = 60f;
+                targetShiftRange = 70f;
                 targetShiftInterval = 2f;
                 break;
         }
