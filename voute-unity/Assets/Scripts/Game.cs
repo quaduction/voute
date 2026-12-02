@@ -1,7 +1,8 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
+using System.Diagnostics;
 
 public class Game : MonoBehaviour
 {
@@ -10,19 +11,171 @@ public class Game : MonoBehaviour
     [SerializeField] private Slider roundSlider2;
     [SerializeField] private GameObject pivot1;
     [SerializeField] private GameObject pivot2;
+    [SerializeField] private Button difficultyButton;
+    [SerializeField] private GameObject difficultyButtonText;
 
-    void Start()
+    private enum Difficulty
     {
-        
+        Easy,
+        Medium,
+        Hard
     }
 
-    void Update()
+    private TMP_Text difficultyText;
+
+    private float basePivot1Angle;
+    private float basePivot2Angle;
+    private float progressIncreaseRate;
+    private float progressDecreaseRate;
+    private float targetShiftRange;
+    private float targetShiftInterval = 2f;
+    private const float targetAreaWidth = 18f;
+    private Difficulty currentDifficulty = Difficulty.Easy;
+
+    private void Start()
     {
-        
+        difficultyText = difficultyButtonText.GetComponent<TMP_Text>();
+
+        pivot1.transform.localEulerAngles = new Vector3(
+            pivot1.transform.localEulerAngles.x,
+            pivot1.transform.localEulerAngles.y,
+            Random.Range(0f, 360f)
+        );
+
+        pivot2.transform.localEulerAngles = new Vector3(
+            pivot2.transform.localEulerAngles.x,
+            pivot2.transform.localEulerAngles.y,
+            Random.Range(0f, 360f)
+        );
+
+        basePivot1Angle = Mathf.DeltaAngle(0f, pivot1.transform.localEulerAngles.z);
+        basePivot2Angle = Mathf.DeltaAngle(0f, pivot2.transform.localEulerAngles.z);
+        ApplyDifficulty();
+        UpdateDifficultyText();
+        StartCoroutine(ShiftTargetAreasRoutine());
     }
 
-    void ChangeSlider(Slider slider, GameObject pivot)
+    private void Update()
     {
-        
+        UpdateProgressBar();
+
+        if (100 >= slider1.value && slider1.value >= 0.99)
+        {
+            UnityEngine.Debug.Log("WINNER");
+        }
+    }
+
+    // Slider Target Detection
+    private bool IsRounderSlider1Target()
+    {
+        return IsWithinTargetArea(roundSlider1, pivot1);
+    }
+
+    private bool IsRounderSlider2Target()
+    {
+        return IsWithinTargetArea(roundSlider2, pivot2);
+    }
+
+    private bool IsWithinTargetArea(Slider roundSlider, GameObject pivot)
+    {
+        // Pivot Z Rotation Angle = -value of sliderx
+        float targetAngle = -pivot.transform.localEulerAngles.z;
+        float difference = Mathf.DeltaAngle(targetAngle, roundSlider.value);
+        return Mathf.Abs(difference) <= targetAreaWidth * 0.5f;
+    }
+
+    private void SetTargetArea(GameObject pivot, float baseAngle)
+    {
+        float shiftedAngle = baseAngle + Random.Range(-targetShiftRange, targetShiftRange);
+        pivot.transform.localRotation = Quaternion.Euler(0f, 0f, shiftedAngle);
+    }
+
+    private IEnumerator ShiftTargetAreasRoutine()
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(targetShiftInterval);
+            SetTargetArea(pivot1, basePivot1Angle);
+            SetTargetArea(pivot2, basePivot2Angle);
+            UnityEngine.Debug.Log("Shift! " + targetShiftInterval + "s");
+        }
+    }
+
+    // Progress Bar
+    private void UpdateProgressBar()
+    {
+        if (slider1 == null)
+        {
+            return;
+        }
+
+        bool bothSlidersInTarget = IsRounderSlider1Target() &&
+                                   IsRounderSlider2Target();
+        float rate = bothSlidersInTarget ? progressIncreaseRate : -progressDecreaseRate;
+        slider1.value = Mathf.Clamp(
+            slider1.value + rate * Time.deltaTime,
+            slider1.minValue,
+            slider1.maxValue);
+    }
+
+    // Difficulty
+    public void ChangeDifficulty()
+    {
+        currentDifficulty = (Difficulty)(((int)currentDifficulty + 1) % 3);
+        ApplyDifficulty();
+        UpdateDifficultyText();
+        UnityEngine.Debug.Log("Difficulty set to " + currentDifficulty);
+    }
+
+    private void UpdateDifficultyText()
+    {
+        if (difficultyText != null)
+        {
+            difficultyText.text = currentDifficulty.ToString();
+        }
+    }
+
+    private void ApplyDifficulty()
+    {
+        switch (currentDifficulty)
+        {
+            case Difficulty.Easy:
+                progressIncreaseRate = 0.1f;
+                progressDecreaseRate = 0.05f;
+                targetShiftRange = 18f;
+                targetShiftInterval = 8f;
+                break;
+            case Difficulty.Medium:
+                progressIncreaseRate = 0.05f;
+                progressDecreaseRate = 0.1f;
+                targetShiftRange = 36f;
+                targetShiftInterval = 4f;
+                break;
+            case Difficulty.Hard:
+                progressIncreaseRate = 0.1f;
+                progressDecreaseRate = 0.3f;
+                targetShiftRange = 60f;
+                targetShiftInterval = 2f;
+                break;
+        }
+    }
+
+    public void Reset()
+    {
+        slider1.value = 0f;
+        roundSlider1.value = 180f;
+        roundSlider2.value = 180f;
+
+        pivot1.transform.localEulerAngles = new Vector3(
+            pivot1.transform.localEulerAngles.x,
+            pivot1.transform.localEulerAngles.y,
+            Random.Range(0f, 360f)
+        );
+
+        pivot2.transform.localEulerAngles = new Vector3(
+            pivot2.transform.localEulerAngles.x,
+            pivot2.transform.localEulerAngles.y,
+            Random.Range(0f, 360f)
+        );
     }
 }
