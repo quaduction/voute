@@ -24,15 +24,15 @@ public class OscProcess : MonoBehaviour
 
     void Update()
     {
-        // if (asteroidDodger.GetShipIsVisible()) {
-        //     var oscMessage = new OSCMessage("/lumiere"); 
-        //     oscMessage.AddValue(OSCValue.Int(1));
-        //     oscTransmitter.Send(oscMessage);
-        // } else {
-        //     var oscMessage = new OSCMessage("/lumiere"); 
-        //     oscMessage.AddValue(OSCValue.Int(0));
-        //     oscTransmitter.Send(oscMessage);
-        // }
+        if (game.IsWithinWinZone()) {
+            var oscMessage = new OSCMessage("/btn/light"); 
+            oscMessage.AddValue(OSCValue.Int(1));
+            oscTransmitter.Send(oscMessage);
+        } else {
+            var oscMessage = new OSCMessage("/btn/light"); 
+            oscMessage.AddValue(OSCValue.Int(0));
+            oscTransmitter.Send(oscMessage);
+        }
     }
 
     private bool ValidateMessage(OSCMessage message)
@@ -86,6 +86,6 @@ public class OscProcess : MonoBehaviour
     {
         if(!ValidateMessage(message)) return;
 
-        
+        game.WinCheck();
     }
 }

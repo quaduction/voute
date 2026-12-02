@@ -12,7 +12,9 @@ public class Game : MonoBehaviour
     [SerializeField] private GameObject pivot1;
     [SerializeField] private GameObject pivot2;
     [SerializeField] private Button difficultyButton;
+    [SerializeField] private Button checkWinButton;
     [SerializeField] private GameObject difficultyButtonText;
+    [SerializeField] private GameObject winZone;
 
     private enum Difficulty
     {
@@ -37,17 +39,8 @@ public class Game : MonoBehaviour
     {
         difficultyText = difficultyButtonText.GetComponent<TMP_Text>();
 
-        pivot1.transform.localEulerAngles = new Vector3(
-            pivot1.transform.localEulerAngles.x,
-            pivot1.transform.localEulerAngles.y,
-            Random.Range(0f, 360f)
-        );
-
-        pivot2.transform.localEulerAngles = new Vector3(
-            pivot2.transform.localEulerAngles.x,
-            pivot2.transform.localEulerAngles.y,
-            Random.Range(0f, 360f)
-        );
+        TriggerShiftsTrueRandom();
+        UpdateWinZone();
 
         basePivot1Angle = Mathf.DeltaAngle(0f, pivot1.transform.localEulerAngles.z);
         basePivot2Angle = Mathf.DeltaAngle(0f, pivot2.transform.localEulerAngles.z);
@@ -60,11 +53,6 @@ public class Game : MonoBehaviour
     {
         UpdateProgressBar();
 
-        if (1 >= slider1.value && slider1.value >= 0.999)
-        {
-            UnityEngine.Debug.Log("WINNER");
-        }
-
         if (slider1.value >= 0.999)
         {
             slider1.value = 0;
@@ -72,13 +60,16 @@ public class Game : MonoBehaviour
     }
 
     // Dials
-    public void SetDial1Position(float position) {
+    public void SetDial1Position(float position)
+    {
         roundSlider1.value = position;
     }
-    public void SetDial2Position(float position) {
+    public void SetDial2Position(float position)
+    {
         roundSlider2.value = position;
     }
-    public float GetDial2Position() {
+    public float GetDial2Position()
+    {
         return roundSlider2.value;
     }
 
@@ -89,7 +80,7 @@ public class Game : MonoBehaviour
         {
             slider1.value += boost;
         }
-        else 
+        else
         {
             slider1.value -= boost;
         }
@@ -121,10 +112,26 @@ public class Game : MonoBehaviour
         pivot.transform.localRotation = Quaternion.Euler(0f, 0f, shiftedAngle);
     }
 
+    private void TriggerShiftsTrueRandom()
+    {
+        pivot1.transform.localEulerAngles = new Vector3(
+            pivot1.transform.localEulerAngles.x,
+            pivot1.transform.localEulerAngles.y,
+            Random.Range(0f, 360f)
+        );
+
+        pivot2.transform.localEulerAngles = new Vector3(
+            pivot2.transform.localEulerAngles.x,
+            pivot2.transform.localEulerAngles.y,
+            Random.Range(0f, 360f)
+        );
+    }
+
     private void TriggerShifts()
     {
         SetTargetArea(pivot1, basePivot1Angle);
         SetTargetArea(pivot2, basePivot2Angle);
+        UpdateWinZone();
     }
 
     private IEnumerator ShiftTargetAreasRoutine()
@@ -134,6 +141,32 @@ public class Game : MonoBehaviour
             yield return new WaitForSeconds(targetShiftInterval);
             TriggerShifts();
             UnityEngine.Debug.Log("Shift! " + targetShiftInterval + "s");
+        }
+    }
+
+    // WinZone
+    private void UpdateWinZone()
+    {
+        Vector3 pos = winZone.transform.localPosition;
+        pos.x = Random.Range(-70f, 70f);
+        winZone.transform.localPosition = pos;
+    }
+
+    public bool IsWithinWinZone()
+    {
+        float sliderX = Mathf.Lerp(-70f, 70f, slider1.value);
+        float difference = Mathf.Abs(sliderX - winZone.transform.localPosition.x);
+        return difference <= targetAreaWidth * 0.5f;
+    }
+
+    public void WinCheck()
+    {
+        if (IsWithinWinZone())
+        {
+            UnityEngine.Debug.Log("WINNER");
+        } else
+        {
+            // Reset();
         }
     }
 
@@ -208,16 +241,7 @@ public class Game : MonoBehaviour
         roundSlider1.value = 180f;
         roundSlider2.value = 180f;
 
-        pivot1.transform.localEulerAngles = new Vector3(
-            pivot1.transform.localEulerAngles.x,
-            pivot1.transform.localEulerAngles.y,
-            Random.Range(0f, 360f)
-        );
-
-        pivot2.transform.localEulerAngles = new Vector3(
-            pivot2.transform.localEulerAngles.x,
-            pivot2.transform.localEulerAngles.y,
-            Random.Range(0f, 360f)
-        );
+        TriggerShiftsTrueRandom();
+        UpdateWinZone();
     }
 }
