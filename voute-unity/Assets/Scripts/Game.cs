@@ -59,7 +59,7 @@ public class Game : MonoBehaviour
     {
         UpdateProgressBar();
 
-        if (100 >= slider1.value && slider1.value >= 0.99)
+        if (100 >= slider1.value && slider1.value >= 0.999)
         {
             UnityEngine.Debug.Log("WINNER");
         }
