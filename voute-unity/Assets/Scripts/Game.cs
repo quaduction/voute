@@ -16,6 +16,7 @@ public class Game : MonoBehaviour
 
     private enum Difficulty
     {
+        Park,
         Easy,
         Medium,
         Hard
@@ -59,9 +60,14 @@ public class Game : MonoBehaviour
     {
         UpdateProgressBar();
 
-        if (100 >= slider1.value && slider1.value >= 0.999)
+        if (1 >= slider1.value && slider1.value >= 0.999)
         {
             UnityEngine.Debug.Log("WINNER");
+        }
+
+        if (slider1.value >= 0.999)
+        {
+            slider1.value = 0;
         }
     }
 
@@ -151,7 +157,7 @@ public class Game : MonoBehaviour
     // Difficulty
     public void ChangeDifficulty()
     {
-        currentDifficulty = (Difficulty)(((int)currentDifficulty + 1) % 3);
+        currentDifficulty = (Difficulty)(((int)currentDifficulty + 1) % 4);
         ApplyDifficulty();
         UpdateDifficultyText();
         UnityEngine.Debug.Log("Difficulty set to " + currentDifficulty);
@@ -169,6 +175,12 @@ public class Game : MonoBehaviour
     {
         switch (currentDifficulty)
         {
+            case Difficulty.Park:
+                progressIncreaseRate = 0.5f;
+                progressDecreaseRate = 0.01f;
+                targetShiftRange = 18f;
+                targetShiftInterval = 15f;
+                break;
             case Difficulty.Easy:
                 progressIncreaseRate = 0.12f;
                 progressDecreaseRate = 0.05f;
