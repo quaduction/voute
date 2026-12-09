@@ -29,6 +29,7 @@ public class OscProcess : MonoBehaviour
         var withinZone = game.IsWithinWinZone();
 
         if(withinZone != prevWithinZone){
+            UnityEngine.Debug.Log(withinZone);
             if (withinZone) {
                 var oscMessage = new OSCMessage("/btn/light"); 
                 oscMessage.AddValue(OSCValue.Int(1));

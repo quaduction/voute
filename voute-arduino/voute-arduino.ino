@@ -35,6 +35,7 @@ void setup()
 }
 
 void loop() {
+    osc.onOscMessageReceived(onOsc);
     button.update();
     m5Encoder.update();
 
@@ -43,7 +44,7 @@ void loop() {
     //
     if (button.pressed()) osc.sendInt("/btn", 1);
     if (button.released()) osc.sendInt("/btn", 0);
-    
+
 
     //
     // potentiomètre
