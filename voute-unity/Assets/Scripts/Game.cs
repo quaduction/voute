@@ -2,7 +2,6 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using System.Diagnostics;
 
 public class Game : MonoBehaviour
 {
@@ -15,6 +14,7 @@ public class Game : MonoBehaviour
     [SerializeField] private Button checkWinButton;
     [SerializeField] private GameObject difficultyButtonText;
     [SerializeField] private GameObject winZone;
+    [SerializeField] private GameObject winScreen;
 
     private enum Difficulty
     {
@@ -37,6 +37,8 @@ public class Game : MonoBehaviour
 
     private void Start()
     {
+        winScreen.SetActive(false);
+
         difficultyText = difficultyButtonText.GetComponent<TMP_Text>();
 
         TriggerShiftsTrueRandom();
@@ -44,6 +46,7 @@ public class Game : MonoBehaviour
 
         basePivot1Angle = Mathf.DeltaAngle(0f, pivot1.transform.localEulerAngles.z);
         basePivot2Angle = Mathf.DeltaAngle(0f, pivot2.transform.localEulerAngles.z);
+
         ApplyDifficulty();
         UpdateDifficultyText();
         StartCoroutine(ShiftTargetAreasRoutine());
@@ -51,9 +54,11 @@ public class Game : MonoBehaviour
 
     private void Update()
     {
+        if (winScreen.activeSelf) return;
+
         UpdateProgressBar();
 
-        if (slider1.value >= 0.999)
+        if (slider1.value >= 0.999f)
         {
             slider1.value = 0;
         }
@@ -62,12 +67,18 @@ public class Game : MonoBehaviour
     // Dials
     public void SetDial1Position(float position)
     {
+        if (winScreen.activeSelf) return;
+
         roundSlider1.value = position;
     }
+
     public void SetDial2Position(float position)
     {
+        if (winScreen.activeSelf) return;
+
         roundSlider2.value = position;
     }
+
     public float GetDial2Position()
     {
         return roundSlider2.value;
@@ -76,6 +87,8 @@ public class Game : MonoBehaviour
     // Boosting
     public void Boost(float boost)
     {
+        if (winScreen.activeSelf) return;
+
         if (IsRounderSlider2Target())
         {
             slider1.value += boost;
@@ -84,6 +97,7 @@ public class Game : MonoBehaviour
         {
             slider1.value -= boost;
         }
+
         TriggerShifts();
     }
 
@@ -100,15 +114,16 @@ public class Game : MonoBehaviour
 
     private bool IsWithinTargetArea(Slider roundSlider, GameObject pivot)
     {
-        // Pivot Z Rotation Angle = -value of sliderx
         float targetAngle = -pivot.transform.localEulerAngles.z;
         float difference = Mathf.DeltaAngle(targetAngle, roundSlider.value);
+
         return Mathf.Abs(difference) <= targetAreaWidth * 0.5f;
     }
 
     private void SetTargetArea(GameObject pivot, float baseAngle)
     {
         float shiftedAngle = baseAngle + Random.Range(-targetShiftRange, targetShiftRange);
+
         pivot.transform.localRotation = Quaternion.Euler(0f, 0f, shiftedAngle);
     }
 
@@ -139,8 +154,12 @@ public class Game : MonoBehaviour
         while (true)
         {
             yield return new WaitForSeconds(targetShiftInterval);
+
+            if (winScreen.activeSelf) continue;
+
             TriggerShifts();
-            UnityEngine.Debug.Log("Shift! " + targetShiftInterval + "s");
+
+            Debug.Log("Shift! " + targetShiftInterval + "s");
         }
     }
 
@@ -148,7 +167,9 @@ public class Game : MonoBehaviour
     private void UpdateWinZone()
     {
         Vector3 pos = winZone.transform.localPosition;
+
         pos.x = Random.Range(-70f, 70f);
+
         winZone.transform.localPosition = pos;
     }
 
@@ -156,18 +177,25 @@ public class Game : MonoBehaviour
     {
         float sliderX = Mathf.Lerp(-70f, 70f, slider1.value);
         float difference = Mathf.Abs(sliderX - winZone.transform.localPosition.x);
+
         return difference <= targetAreaWidth * 0.5f;
     }
 
+    // Winning Screen
     public void WinCheck()
     {
+        if (winScreen.activeSelf) return;
+
         if (IsWithinWinZone())
         {
-            UnityEngine.Debug.Log("WINNER");
-        } else
-        {
-            // Reset();
+            Debug.Log("WINNER");
+            winScreen.SetActive(true);
         }
+    }
+
+    public void CloseWinScreen()
+    {
+        winScreen.SetActive(false);
     }
 
     // Progress Bar
@@ -180,20 +208,27 @@ public class Game : MonoBehaviour
 
         bool bothSlidersInTarget = IsRounderSlider1Target() &&
                                    IsRounderSlider2Target();
+
         float rate = bothSlidersInTarget ? progressIncreaseRate : -progressDecreaseRate;
+
         slider1.value = Mathf.Clamp(
             slider1.value + rate * Time.deltaTime,
             slider1.minValue,
-            slider1.maxValue);
+            slider1.maxValue
+        );
     }
 
     // Difficulty
     public void ChangeDifficulty()
     {
+        if (winScreen.activeSelf) return;
+
         currentDifficulty = (Difficulty)(((int)currentDifficulty + 1) % 4);
+
         ApplyDifficulty();
         UpdateDifficultyText();
-        UnityEngine.Debug.Log("Difficulty set to " + currentDifficulty);
+
+        Debug.Log("Difficulty set to " + currentDifficulty);
     }
 
     private void UpdateDifficultyText()
@@ -214,18 +249,21 @@ public class Game : MonoBehaviour
                 targetShiftRange = 18f;
                 targetShiftInterval = 15f;
                 break;
+
             case Difficulty.Easy:
                 progressIncreaseRate = 0.12f;
                 progressDecreaseRate = 0.05f;
                 targetShiftRange = 18f;
                 targetShiftInterval = 6.5f;
                 break;
+
             case Difficulty.Medium:
                 progressIncreaseRate = 0.05f;
                 progressDecreaseRate = 0.08f;
                 targetShiftRange = 36f;
                 targetShiftInterval = 5f;
                 break;
+
             case Difficulty.Hard:
                 progressIncreaseRate = 0.12f;
                 progressDecreaseRate = 0.11f;
@@ -237,6 +275,8 @@ public class Game : MonoBehaviour
 
     public void Reset()
     {
+        winScreen.SetActive(false);
+
         slider1.value = 0f;
         roundSlider1.value = 180f;
         roundSlider2.value = 180f;
