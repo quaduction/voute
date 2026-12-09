@@ -1,4 +1,4 @@
-#N canvas 645 125 1018 802 12;
+#N canvas 918 131 1018 802 12;
 #X obj 154 279 comport;
 #X msg 214 219 devices;
 #X obj 158 469 pdchoco/slip_parse;
@@ -33,12 +33,13 @@
 #X obj 154 15 netreceive -u -b 7000;
 #X obj 209 534 pdchoco/console_log;
 #A saved 1;
+#X obj 47 529 oscparse;
 #X connect 0 0 2 0;
 #X connect 0 0 6 0;
-#X connect 0 0 16 0;
 #X connect 1 0 0 0;
 #X connect 2 0 3 0;
 #X connect 2 0 30 0;
+#X connect 2 0 31 0;
 #X connect 4 0 3 0;
 #X connect 5 0 0 0;
 #X connect 8 0 0 0;
@@ -49,3 +50,4 @@
 #X connect 28 0 0 0;
 #X connect 29 0 7 0;
 #X connect 29 0 8 0;
+#X connect 31 0 16 0;

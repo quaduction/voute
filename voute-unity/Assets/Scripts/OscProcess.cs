@@ -14,6 +14,8 @@ public class OscProcess : MonoBehaviour
     public float encoderDeltaMultiplier = 2.0f;
     public float encoderBoost = 0.1f;
 
+    private bool prevWithinZone = false;
+
     void Start()
     {
         oscReceiver.Bind("/pot", PotRotateMessage);
@@ -24,15 +26,21 @@ public class OscProcess : MonoBehaviour
 
     void Update()
     {
-        if (game.IsWithinWinZone()) {
-            var oscMessage = new OSCMessage("/btn/light"); 
-            oscMessage.AddValue(OSCValue.Int(1));
-            oscTransmitter.Send(oscMessage);
-        } else {
-            var oscMessage = new OSCMessage("/btn/light"); 
-            oscMessage.AddValue(OSCValue.Int(0));
-            oscTransmitter.Send(oscMessage);
+        var withinZone = game.IsWithinWinZone();
+
+        if(withinZone != prevWithinZone){
+            if (withinZone) {
+                var oscMessage = new OSCMessage("/btn/light"); 
+                oscMessage.AddValue(OSCValue.Int(1));
+                oscTransmitter.Send(oscMessage);
+            } else {
+                var oscMessage = new OSCMessage("/btn/light"); 
+                oscMessage.AddValue(OSCValue.Int(0));
+                oscTransmitter.Send(oscMessage);
+            }
         }
+
+        prevWithinZone = withinZone;
     }
 
     private bool ValidateMessage(OSCMessage message)
